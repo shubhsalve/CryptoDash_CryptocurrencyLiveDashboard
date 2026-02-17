@@ -22,26 +22,39 @@ export async function POST(req: Request) {
         const body = await req.json();
         const { email, fullName, phone, country, userId, memberSince, password } = body;
 
-        if (!email) {
-            return NextResponse.json({ error: 'Email required' }, { status: 400 });
+        console.log("Registering user via Backend:", email);
+
+        if (!email || !password) {
+            return NextResponse.json({ error: 'Email and Password required' }, { status: 400 });
         }
 
-        // Construct profile
-        const profile: UserProfile = {
-            email,
-            fullName: fullName || 'Unknown',
-            phone: phone || 'Not Set',
-            country: country || 'Unknown',
-            userId: userId || `USR-${Math.floor(Math.random() * 100000)}`,
-            memberSince: memberSince || new Date().toLocaleDateString(),
-            password: password // Store password (In production, hash this!)
-        };
+        // Proxy to Backend
+        const backendRes = await fetch("http://localhost:5000/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email,
+                password,
+                fullName: fullName || 'Unknown',
+                phone: phone || 'Not Set',
+                country: country || 'Unknown',
+                userId: userId || `USR-${Math.floor(Math.random() * 100000)}`,
+                memberSince: memberSince || new Date().toLocaleDateString()
+            }),
+        });
 
-        await saveUser(profile);
+        const backendData = await backendRes.json();
 
-        return NextResponse.json({ success: true, user: profile });
+        if (!backendRes.ok) {
+            console.error("Backend Registration Failed:", backendData);
+            return NextResponse.json({ error: backendData.message || 'Registration failed' }, { status: backendRes.status });
+        }
+
+        return NextResponse.json({ success: true, user: body, token: backendData.token });
+
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to save user' }, { status: 500 });
+        console.error("Proxy Error:", error);
+        return NextResponse.json({ error: 'Failed to connect to backend' }, { status: 500 });
     }
 }
 

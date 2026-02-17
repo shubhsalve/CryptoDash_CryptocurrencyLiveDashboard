@@ -141,7 +141,8 @@ export default function Login() {
           body: JSON.stringify(newUserProfile)
         });
 
-        if (!saveRes.ok) throw new Error("Failed to save user data to backend");
+        const saveData = await saveRes.json();
+        if (!saveRes.ok) throw new Error(saveData.error || "Failed to save user data to backend");
 
         // Set Active Session
         localStorage.setItem("userProfile", JSON.stringify(newUserProfile));

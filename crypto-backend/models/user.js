@@ -11,6 +11,25 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    fullName: {
+      type: String,
+      default: "",
+    },
+    phone: {
+      type: String,
+      default: "",
+    },
+    country: {
+      type: String,
+      default: "",
+    },
+    userId: {
+      type: String,
+      unique: true,
+    },
+    memberSince: {
+      type: String,
+    },
   },
   { timestamps: true }
 );

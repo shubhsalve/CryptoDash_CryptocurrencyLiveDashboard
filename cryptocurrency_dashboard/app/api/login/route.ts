@@ -10,20 +10,31 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Email and password required' }, { status: 400 });
         }
 
-        const user = await findUser(email);
+        console.log("Logging in user via Backend:", email);
 
-        if (!user) {
-            return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        // Proxy to Backend
+        const backendRes = await fetch("http://localhost:5000/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+        });
+
+        const backendData = await backendRes.json();
+
+        if (!backendRes.ok) {
+            console.error("Backend Login Failed:", backendData);
+            return NextResponse.json({ error: backendData.message || 'Login failed' }, { status: backendRes.status });
         }
 
-        // Direct password comparison (In production, use bcrypt/argon2)
-        if (user.password !== password) {
-            return NextResponse.json({ error: 'Invalid password' }, { status: 401 });
-        }
+        // Fetch full profile if needed, or just return success with token
+        // For now, we return the email as the user object, or we could fetch the profile from backend if we had an endpoint
+        // To keep it simple and compatible with existing frontend expecting 'user' object:
+        const user = { email, userId: backendData.userId }; // Minimal user data
 
-        return NextResponse.json({ success: true, user });
+        return NextResponse.json({ success: true, user, token: backendData.token });
 
     } catch (error) {
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+        console.error("Proxy Error:", error);
+        return NextResponse.json({ error: 'Failed to connect to backend' }, { status: 500 });
     }
 }

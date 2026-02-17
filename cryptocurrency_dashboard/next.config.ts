@@ -2,10 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: [
-      "www.cryptocompare.com",
-      "images.cryptocompare.com",
-      "coin-images.coingecko.com",
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "www.cryptocompare.com",
+      },
+      {
+        protocol: "https",
+        hostname: "images.cryptocompare.com",
+      },
+      {
+        protocol: "https",
+        hostname: "coin-images.coingecko.com",
+      },
     ],
   },
 };
